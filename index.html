@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart URL Shortener</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        p {
+            color: #777;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102,126,234,0.5);
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        .result {
+            margin-top: 25px;
+            display: none;
+        }
+
+        .result a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .copy-btn {
+            margin-top: 10px;
+            background: #48bb78;
+        }
+
+        .copy-btn:hover {
+            background: #38a169;
+        }
+
+        .loading {
+            margin-top: 15px;
+            display: none;
+            color: #555;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #aaa;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔗 URL Shortener</h1>
+    <p>Turn long links into short, shareable ones instantly</p>
+
+    <div class="input-group">
+        <input type="text" id="urlInput" placeholder="Paste your long URL here...">
+        <button onclick="shortenUrl()">Shorten</button>
+    </div>
+
+    <div class="loading" id="loading">⏳ Generating...</div>
+
+    <div class="result" id="resultBox">
+        <p>Your short link:</p>
+        <a id="shortUrl" href="#" target="_blank"></a>
+        <br>
+        <button class="copy-btn" onclick="copyLink()">Copy Link</button>
+    </div>
+
+    <div class="footer">
+        Made with ❤️ | Smart URL Tool
+    </div>
+</div>
+
+<script>
+    async function shortenUrl() {
+        const input = document.getElementById("urlInput").value;
+        const loading = document.getElementById("loading");
+        const resultBox = document.getElementById("resultBox");
+        const shortUrlEl = document.getElementById("shortUrl");
+
+        if (!input) {
+            alert("Please enter a URL");
+            return;
+        }
+
+        loading.style.display = "block";
+        resultBox.style.display = "none";
+
+        try {
+            const res = await fetch("http://localhost:5000/shorten", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ originalUrl: input })
+            });
+
+            const data = await res.json();
+
+            shortUrlEl.href = data.shortUrl;
+            shortUrlEl.innerText = data.shortUrl;
+
+            resultBox.style.display = "block";
+        } catch (err) {
+            alert("Something went wrong");
+        }
+
+        loading.style.display = "none";
+    }
+
+    function copyLink() {
+        const text = document.getElementById("shortUrl").innerText;
+        navigator.clipboard.writeText(text);
+        alert("Copied!");
+    }
+</script>
+
+</body>
+</html>
